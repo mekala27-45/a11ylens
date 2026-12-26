@@ -1,0 +1,1 @@
+{"description":"Accessibility checker for web pages with an HTML parser, WCAG mapped rules, contrast math, and focus order analysis.","engines":{"node":">=22"},"license":"MIT","name":"a11ylens","scripts":{"demo":"node src/cli.ts demo","eval":"node src/cli.ts eval","test":"node --test"},"type":"module","version":"0.1.0"}

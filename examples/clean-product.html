@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trail running shoes, sizing guide</title>
+<style>
+  body { color: #111827; background: #ffffff; }
+  .note { color: #374151; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<a href="#main">Skip to main content</a>
+<header><nav aria-label="Primary"><a href="/">Home</a> <a href="/shoes">Shoes</a></nav></header>
+<main id="main">
+  <h1>Trail running shoes</h1>
+  <h2>Sizing</h2>
+  <p class="note">Order half a size up for long descents.</p>
+  <img src="shoe.jpg" alt="Blue trail shoe with deep lugs on the sole">
+  <img src="divider.png" alt="">
+  <form>
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" autocomplete="email" required>
+    <fieldset>
+      <legend>Preferred fit</legend>
+      <label><input type="radio" name="fit" value="snug"> Snug</label>
+      <label><input type="radio" name="fit" value="roomy"> Roomy</label>
+    </fieldset>
+    <button type="submit">Join the waitlist</button>
+  </form>
+  <table>
+    <caption>Shoe sizes in centimetres</caption>
+    <tr><th scope="col">US size</th><th scope="col">Foot length</th></tr>
+    <tr><td>9</td><td>27.1</td></tr>
+    <tr><td>10</td><td>28.0</td></tr>
+  </table>
+  <video src="fit.mp4" controls><track kind="captions" src="fit.vtt" srclang="en" label="English"></video>
+</main>
+<footer><p>Built for runners.</p></footer>
+</body>
+</html>
