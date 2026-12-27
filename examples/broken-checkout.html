@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no">
+<title></title>
+<style>
+  .muted { color: #9ca3af; background: #ffffff; }
+  .hero { background: #1e1b4b; color: #e0e7ff; }
+  .ghost:focus { outline: none; }
+</style>
+</head>
+<body>
+<header><nav><a href="/">Home</a> <a href="/shop">Shop</a></nav></header>
+<div class="hero"><h1>Checkout</h1><p>Almost done.</p></div>
+<h3>Your cart</h3>
+<img src="shoes.png">
+<img src="banner.jpg" alt="image of a sale banner">
+<p class="muted">Free returns within 30 days, no questions asked.</p>
+<form>
+  <input type="email" name="email" placeholder="Email address">
+  <input type="text" id="coupon" name="coupon">
+  <label for="missing-field">Gift note</label>
+  <div class="btn" onclick="pay()">Pay now</div>
+  <button class="ghost" tabindex="3"><svg viewBox="0 0 10 10"><path d="M0 0h10v10z"/></svg></button>
+  <a href="/help">click here</a>
+  <span role="checkbox">Save my card</span>
+  <div aria-hidden="true"><a href="/secret">Hidden deal</a></div>
+</form>
+<table>
+  <tr><td>Item</td><td>Price</td></tr>
+  <tr><td>Runner shoes</td><td>89</td></tr>
+  <tr><td>Socks</td><td>9</td></tr>
+</table>
+<video src="promo.mp4" autoplay></video>
+<iframe src="/chat"></iframe>
+<div id="total">Total 98</div>
+<div id="total">Total 98</div>
+</body>
+</html>

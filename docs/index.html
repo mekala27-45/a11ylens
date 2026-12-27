@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a11ylens live demo</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#475569; --card:#ffffff; --line:#e2e8f0;
+    --critical:#e11d48; --serious:#d97706; --moderate:#0284c7; --minor:#64748b;
+    --teal:#0e7490; --indigo:#4338ca; --rose:#be123c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f1f5f9;line-height:1.55}
+  a{color:var(--indigo)}
+  :focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+  .skip{position:absolute;left:-999px;top:0;background:#fff;padding:10px 16px;z-index:5}
+  .skip:focus{left:12px;top:12px}
+  .hero{background:linear-gradient(125deg,#083344 0%,var(--teal) 38%,var(--indigo) 72%,var(--rose) 115%);color:#fff;padding:56px 20px 84px;position:relative;overflow:hidden}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.35}
+  .hero::before{width:340px;height:340px;background:#22d3ee;top:-160px;right:-80px}
+  .hero::after{width:260px;height:260px;background:#f472b6;bottom:-150px;left:12%}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+  .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;color:#e0f2fe;margin:0}
+  h1{font-size:clamp(38px,7vw,64px);line-height:1.02;margin:10px 0 14px}
+  .lede{font-size:clamp(16px,2.4vw,20px);max-width:640px;color:#e0f2fe;margin:0}
+  .presets{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .presets button{border:2px solid rgba(255,255,255,.65);background:rgba(8,51,68,.38);color:#fff;
+    padding:10px 18px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;transition:background .2s,transform .2s}
+  .presets button:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+  .presets button[aria-pressed="true"]{background:#fff;color:var(--indigo);border-color:#fff}
+  main{margin-top:-52px;padding-bottom:64px}
+  .panel{background:var(--card);border-radius:20px;box-shadow:0 18px 44px rgba(15,23,42,.16);padding:26px;margin-bottom:22px}
+  .scoregrid{display:grid;grid-template-columns:190px 1fr;gap:26px;align-items:center}
+  @media (max-width:640px){.scoregrid{grid-template-columns:1fr;justify-items:center;text-align:center}}
+  .ring{position:relative;width:180px;height:180px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .track{fill:none;stroke:#e2e8f0;stroke-width:14}
+  .ring .value{fill:none;stroke:url(#grad);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .9s ease}
+  .ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring .num strong{font-size:52px;line-height:1}
+  .ring .num span{color:var(--muted);font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;width:100%}
+  .stat{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .stat b{display:block;font-size:28px;line-height:1.1}
+  .stat span{color:var(--muted);font-size:13px}
+  .stat.critical b{color:var(--critical)} .stat.serious b{color:var(--serious)}
+  .stat.moderate b{color:var(--moderate)} .stat.minor b{color:var(--minor)}
+  h2{margin:0 0 6px;font-size:24px}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .filters button{border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
+  .filters button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .issues{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+  .issue{border:1px solid var(--line);border-left:6px solid var(--minor);border-radius:14px;padding:16px;background:#fff;
+    transition:transform .18s,box-shadow .18s}
+  .issue:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.10)}
+  .issue.critical{border-left-color:var(--critical)} .issue.serious{border-left-color:var(--serious)}
+  .issue.moderate{border-left-color:var(--moderate)}
+  .issue header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:3px 9px;border-radius:999px;color:#fff;background:var(--minor)}
+  .pill.critical{background:var(--critical)} .pill.serious{background:var(--serious)} .pill.moderate{background:var(--moderate)}
+  .issue code{font-weight:700}
+  .issue .line{margin-left:auto;color:var(--muted);font-size:13px}
+  .issue p{margin:0 0 8px}
+  .issue .fix{color:#155e75;background:#ecfeff;border-radius:10px;padding:9px 11px;font-size:14px}
+  .empty{border:2px dashed #86efac;background:#f0fdf4;border-radius:14px;padding:22px;text-align:center}
+  .pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .pair{border:1px solid var(--line);border-radius:14px;padding:16px}
+  .swatches{display:flex;gap:10px;margin-bottom:10px}
+  .sw{flex:1;border-radius:10px;padding:16px 10px;text-align:center;font-weight:700;border:1px solid var(--line)}
+  .bar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+  .bar i{display:block;height:100%;border-radius:999px;transition:width .8s ease}
+  .pass{color:#15803d;font-weight:700}.fail{color:var(--critical);font-weight:700}
+  .focuslist{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:0}
+  .focuslist li{background:#eef2ff;border:1px solid #c7d2fe;border-radius:999px;padding:7px 13px;font-size:14px}
+  .focuslist li b{color:var(--indigo)}
+  .focuslist li.noname{background:#fff1f2;border-color:#fecdd3}
+  .lab{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:640px){.lab{grid-template-columns:1fr}}
+  .lab label{display:block;font-weight:600;margin-bottom:6px}
+  .lab input[type="range"]{width:100%;accent-color:var(--indigo)}
+  .preview{border-radius:14px;padding:26px;text-align:center;font-size:20px;font-weight:700;border:1px solid var(--line);transition:background .2s,color .2s}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .step{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .step b{display:inline-grid;place-content:center;width:30px;height:30px;border-radius:50%;color:#fff;
+    background:linear-gradient(135deg,var(--teal),var(--indigo));margin-bottom:8px}
+  footer{color:var(--muted);text-align:center;padding:0 20px 44px}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Accessibility checker for web pages</p>
+    <h1>a11ylens</h1>
+    <p class="lede">46 WCAG mapped rule groups over a hand written HTML parser, real contrast math,
+      reconstructed keyboard focus order, and a fix written for every issue. No dependencies.</p>
+    <div class="presets" role="group" aria-label="Choose a sample page">
+      <button type="button" data-preset="bad" aria-pressed="true">Broken checkout</button>
+      <button type="button" data-preset="clean" aria-pressed="false">Clean product page</button>
+      <button type="button" data-preset="lab" aria-pressed="false">Contrast lab</button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="panel" aria-labelledby="score-heading">
+    <h2 id="score-heading" class="sr" hidden>Score</h2>
+    <div class="scoregrid">
+      <div class="ring" role="img" aria-label="Accessibility score" id="ring">
+        <svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0e7490"/><stop offset=".55" stop-color="#4338ca"/><stop offset="1" stop-color="#be123c"/>
+          </linearGradient></defs>
+          <circle class="track" cx="90" cy="90" r="78"></circle>
+          <circle class="value" id="ringValue" cx="90" cy="90" r="78" stroke-dasharray="490" stroke-dashoffset="490"></circle>
+        </svg>
+        <div class="num"><strong id="scoreNum">0</strong><span id="scoreGrade">grade</span></div>
+      </div>
+      <div>
+        <p class="sub" id="summary" aria-live="polite"></p>
+        <div class="stats" id="stats"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="issuesPanel" aria-labelledby="issues-heading">
+    <h2 id="issues-heading">Issues</h2>
+    <p class="sub">Sorted by severity, then line. Every finding ships with the fix.</p>
+    <div class="filters" role="group" aria-label="Filter issues by severity" id="filters">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="critical" aria-pressed="false">Critical</button>
+      <button type="button" data-filter="serious" aria-pressed="false">Serious</button>
+      <button type="button" data-filter="moderate" aria-pressed="false">Moderate</button>
+      <button type="button" data-filter="minor" aria-pressed="false">Minor</button>
+    </div>
+    <div class="issues" id="issues" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="contrast-heading">
+    <h2 id="contrast-heading">Contrast pairs</h2>
+    <p class="sub">Measured with WCAG relative luminance. Normal text needs 4.5 to 1, large text 3 to 1.</p>
+    <div class="pairs" id="pairs"></div>
+    <div id="lab" hidden>
+      <div class="lab">
+        <div>
+          <label for="fgRange">Text lightness <span id="fgVal"></span></label>
+          <input type="range" id="fgRange" min="0" max="100" value="62">
+          <label for="bgRange">Background lightness <span id="bgVal"></span></label>
+          <input type="range" id="bgRange" min="0" max="100" value="100">
+          <p id="labVerdict" aria-live="polite"></p>
+        </div>
+        <div class="preview" id="labPreview">Free returns within 30 days</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="focus-heading">
+    <h2 id="focus-heading">Keyboard focus order</h2>
+    <p class="sub">Positive tabindex jumps the queue. Unnamed stops are where keyboard users get lost.</p>
+    <ol class="focuslist" id="focusList"></ol>
+  </section>
+
+  <section class="panel" aria-labelledby="how-heading">
+    <h2 id="how-heading">How it works</h2>
+    <p class="sub">Static markup in, evidence out. Nothing leaves the machine.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><p><strong>Parse.</strong> A small HTML parser builds the element tree with line numbers, and refuses input it cannot parse honestly.</p></div>
+      <div class="step"><b>2</b><p><strong>Resolve.</strong> Style blocks and inline styles feed contrast math. Accessible names and roles follow label and ARIA rules.</p></div>
+      <div class="step"><b>3</b><p><strong>Check.</strong> 46 rule groups cover documents, headings, landmarks, forms, media, tables, ARIA, and keyboard paths.</p></div>
+      <div class="step"><b>4</b><p><strong>Score.</strong> Severity weighted, capped per rule, with a minimum score gate for CI and reports in Markdown, HTML, and JSON.</p></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>a11ylens is open source. <a href="https://github.com/mekala27-45/a11ylens">View the repository on GitHub</a></p>
+</footer>
+<script>
+"use strict";
+var BAD_ISSUES = [
+  ["critical","img-alt",17,"Product image has no alt attribute.","Add alt text, or alt=\"\" if decorative."],
+  ["critical","form-label",21,"Email field relies on placeholder text as its only label.","Add a visible label tied with for and id."],
+  ["critical","form-label",22,"Coupon field has no label at all.","Add a visible label element."],
+  ["critical","keyboard-unreachable",24,"Pay now is a clickable div with no keyboard path.","Use a native button element."],
+  ["critical","button-name",25,"Icon button has no accessible name.","Add an aria-label such as Close."],
+  ["critical","keyboard-unreachable",27,"Checkbox role span cannot be reached by keyboard.","Add tabindex and key handling, or use a real checkbox."],
+  ["critical","aria-hidden-focusable",28,"A focusable link sits inside aria-hidden.","Remove aria-hidden or unfocus the link."],
+  ["serious","document-lang",2,"No lang attribute, so pronunciation is guessed.","Add lang=\"en\" to the html element."],
+  ["serious","document-title",3,"The page title is empty.","Add a short descriptive title."],
+  ["serious","meta-viewport-zoom",5,"Viewport blocks pinch zoom.","Remove user-scalable=no."],
+  ["serious","contrast",19,"Returns note is 2.54 to 1, below the 4.5 minimum.","Darken the text to at least #767676 on white."],
+  ["serious","label-reference",23,"Label points at an id that does not exist.","Fix the for attribute."],
+  ["serious","focus-outline",25,"Focus outline removed with no replacement.","Style a visible focus indicator."],
+  ["serious","tabindex-positive",25,"tabindex 3 jumps ahead of the natural order.","Remove it and fix document order."],
+  ["serious","aria-required-attr",27,"Checkbox role exposes no aria-checked state.","Add aria-checked and keep it in sync."],
+  ["serious","table-headers",30,"Cart table has no header cells.","Mark headers with th and scope."],
+  ["serious","media-autoplay",35,"Promo video autoplays with sound.","Remove autoplay or mute it."],
+  ["serious","media-captions",35,"Video has no captions track.","Add a track kind captions file."],
+  ["serious","iframe-title",36,"Chat iframe has no title.","Add a title naming the embed."],
+  ["serious","duplicate-id",38,"The id total is used twice.","Make every id unique."],
+  ["moderate","landmark-main",13,"No main landmark to jump to.","Wrap content in a main element."],
+  ["moderate","heading-order",16,"Heading jumps from h1 to h3.","Use h2 or add the missing level."],
+  ["moderate","form-autocomplete",21,"Email field has no autocomplete token.","Add autocomplete=\"email\"."],
+  ["moderate","link-purpose",26,"Link text click here names no destination.","Rewrite it to name the target."],
+  ["moderate","table-caption",30,"Cart table has no caption.","Add a caption element."],
+  ["minor","img-alt-quality",18,"Alt text starts with the redundant word image.","Describe the content directly."]
+];
+var PRESETS = {
+  bad: {
+    score: 18, grade: "F", summary: "Broken checkout sample: 26 issues across 44 elements, 46 rule groups run.",
+    counts: {critical:7, serious:13, moderate:5, minor:1}, issues: BAD_ISSUES,
+    pairs: [
+      {text:"Checkout", fg:"#e0e7ff", bg:"#1e1b4b", ratio:12.98, need:3, pass:true},
+      {text:"Almost done.", fg:"#e0e7ff", bg:"#1e1b4b", ratio:12.98, need:4.5, pass:true},
+      {text:"Free returns within 30 days", fg:"#9ca3af", bg:"#ffffff", ratio:2.54, need:4.5, pass:false}
+    ],
+    focus: [["button.ghost","no name, tabindex 3",1],["a","Home",0],["a","Shop",0],["input","no name",1],
+      ["input#coupon","no name",1],["a","click here",0],["a","Hidden deal",1],["iframe","no name",1]]
+  },
+  clean: {
+    score: 100, grade: "A", summary: "Clean product sample: 0 issues. Labels, landmarks, captions, and contrast all check out.",
+    counts: {critical:0, serious:0, moderate:0, minor:0}, issues: [],
+    pairs: [
+      {text:"Trail running shoes", fg:"#111827", bg:"#ffffff", ratio:17.74, need:3, pass:true},
+      {text:"Order half a size up", fg:"#374151", bg:"#ffffff", ratio:10.31, need:4.5, pass:true}
+    ],
+    focus: [["a","Skip to main content",0],["a","Home",0],["a","Shoes",0],["input#email","Email address",0],
+      ["input","Snug",0],["input","Roomy",0],["button","Join the waitlist",0],["video","captions track",0]]
+  },
+  lab: {
+    score: 18, grade: "F", summary: "Contrast lab: drag the sliders and watch the returns note cross the 4.5 to 1 line.",
+    counts: {critical:7, serious:13, moderate:5, minor:1}, issues: BAD_ISSUES,
+    pairs: [
+      {text:"Free returns within 30 days", fg:"#9ca3af", bg:"#ffffff", ratio:2.54, need:4.5, pass:false}
+    ],
+    focus: [["button.ghost","no name, tabindex 3",1],["a","Home",0],["a","Shop",0],["input","no name",1],
+      ["input#coupon","no name",1],["a","click here",0],["a","Hidden deal",1],["iframe","no name",1]]
+  }
+};
+var current = "bad", filter = "all";
+function el(id){ return document.getElementById(id); }
+function render(){
+  var p = PRESETS[current];
+  el("scoreNum").textContent = p.score;
+  el("scoreGrade").textContent = "grade " + p.grade + " of 100";
+  el("ring").setAttribute("aria-label", "Accessibility score " + p.score + " of 100, grade " + p.grade);
+  el("ringValue").style.strokeDashoffset = String(490 - 490 * p.score / 100);
+  el("summary").textContent = p.summary;
+  el("stats").innerHTML = ["critical","serious","moderate","minor"].map(function(sev){
+    return '<div class="stat ' + sev + '"><b>' + p.counts[sev] + '</b><span>' + sev + '</span></div>';
+  }).join("");
+  var shown = p.issues.filter(function(i){ return filter === "all" || i[0] === filter; });
+  el("issues").innerHTML = shown.length ? shown.map(function(i){
+    return '<article class="issue ' + i[0] + '"><header><span class="pill ' + i[0] + '">' + i[0] +
+      '</span><code>' + i[1] + '</code><span class="line">line ' + i[2] + '</span></header><p>' + i[3] +
+      '</p><p class="fix"><strong>Fix:</strong> ' + i[4] + '</p></article>';
+  }).join("") : '<div class="empty"><strong>No issues in this view.</strong><p>That is the goal. Keep the checks in CI so it stays that way.</p></div>';
+  el("pairs").innerHTML = p.pairs.map(function(pair){
+    var pct = Math.min(100, pair.ratio / 21 * 100);
+    return '<div class="pair"><div class="swatches">' +
+      '<div class="sw" style="background:' + pair.bg + ';color:' + pair.fg + '">Aa</div>' +
+      '<div class="sw" style="background:' + pair.fg + ';color:' + pair.bg + '">Aa</div></div>' +
+      '<p><strong>' + pair.text + '</strong><br>' + pair.fg + ' on ' + pair.bg + '</p>' +
+      '<div class="bar"><i style="width:' + pct + '%;background:' + (pair.pass ? "#16a34a" : "#e11d48") + '"></i></div>' +
+      '<p>' + pair.ratio.toFixed(2) + ' to 1, needs ' + pair.need + ' to 1. ' +
+      '<span class="' + (pair.pass ? "pass" : "fail") + '">' + (pair.pass ? "Pass" : "Fail") + '</span></p></div>';
+  }).join("");
+  el("focusList").innerHTML = p.focus.map(function(stop, idx){
+    return '<li' + (stop[2] ? ' class="noname"' : '') + '><b>' + (idx + 1) + '.</b> ' + stop[0] + ', ' + stop[1] + '</li>';
+  }).join("");
+  el("lab").hidden = current !== "lab";
+  if (current === "lab") updateLab();
+}
+function luminance(lightness){
+  var c = lightness / 100;
+  var s = c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  return s;
+}
+function updateLab(){
+  var fgL = Number(el("fgRange").value), bgL = Number(el("bgRange").value);
+  var fg = "hsl(220, 9%, " + fgL + "%)", bg = "hsl(0, 0%, " + bgL + "%)";
+  el("fgVal").textContent = fgL + "%";
+  el("bgVal").textContent = bgL + "%";
+  var preview = el("labPreview");
+  preview.style.color = fg; preview.style.background = bg;
+  var l1 = luminance(fgL), l2 = luminance(bgL);
+  var ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  var pass = ratio >= 4.5;
+  el("labVerdict").innerHTML = "Ratio <strong>" + ratio.toFixed(2) + " to 1</strong>. " +
+    (pass ? '<span class="pass">Passes</span> the 4.5 to 1 minimum for normal text.'
+          : '<span class="fail">Fails</span> the 4.5 to 1 minimum. Darken the text or lighten the background.');
+}
+document.querySelectorAll("[data-preset]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    current = btn.getAttribute("data-preset");
+    document.querySelectorAll("[data-preset]").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    render();
+  });
+});
+document.querySelectorAll("[data-filter]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    filter = btn.getAttribute("data-filter");
+    document.querySelectorAll("[data-filter]").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    render();
+  });
+});
+el("fgRange").addEventListener("input", updateLab);
+el("bgRange").addEventListener("input", updateLab);
+render();
+</script>
+</body>
+</html>
