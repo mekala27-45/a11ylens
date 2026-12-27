@@ -28,6 +28,16 @@ input is refused. Empty, binary, or malformed input with unterminated tags,
 quotes, or comments is refused with every problem named instead of a
 half parsed report.
 
+Use one input file and specify each option once. The `--min-score` gate
+accepts a decimal number from 0 to 100, inclusive. A score equal to that
+threshold passes. A missing value, an unknown option or an invalid threshold
+exits with code 2 before any report is written.
+
+`--out` refreshes `report.md`, `report.html` and `report.json`. It checks
+all three paths before writing. Use separate regular files for the input
+and each output. Keep the report directory private when checking pages
+with sensitive text or attributes, since reports include source snippets.
+
 ## What it checks
 
 - Document: language tag validity, page title, viewport zoom blocking,
